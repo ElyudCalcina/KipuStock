@@ -207,4 +207,4 @@ curl -X POST http://localhost:8080/api/ventas \
 
 ## 7. Tablero de proyecto
 
-Kanban/Scrum en Trello: *(pegar URL del tablero del equipo)*
+Kanban/Scrum en Trello: https://trello.com/invite/b/6a5c28b52e6005bdb3288cb9/ATTIaca44ed8652abff5b9112e5c863b7c78693A9A5B/kipustock
