@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS Libreria - Inicio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            color: #2c3e50;
+        }
+        .card {
+            background: #fff; border-radius: 16px; padding: 48px;
+            max-width: 720px; width: 92%; box-shadow: 0 20px 60px rgba(0,0,0,.3);
+        }
+        h1 { font-size: 1.9rem; margin-bottom: 4px; color: #1e3a5f; }
+        .subtitulo { color: #7f8c8d; margin-bottom: 28px; }
+        .modulos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+        .modulo {
+            border: 1px solid #e3e8ee; border-radius: 10px; padding: 16px;
+            transition: box-shadow .2s;
+        }
+        .modulo:hover { box-shadow: 0 4px 14px rgba(30,58,95,.15); }
+        .modulo h3 { font-size: 1rem; color: #1e3a5f; margin-bottom: 6px; }
+        .modulo p { font-size: .85rem; color: #666; }
+        .modulo code {
+            display: inline-block; margin-top: 8px; background: #f4f6f8;
+            padding: 3px 8px; border-radius: 5px; font-size: .78rem; color: #c0392b;
+        }
+        footer { font-size: .8rem; color: #95a5a6; text-align: center; }
+        .badge {
+            display: inline-block; background: #e8f5e9; color: #2e7d32;
+            font-size: .75rem; padding: 3px 10px; border-radius: 20px; margin-bottom: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>&#128218; Sistema POS e Inventario &mdash; Libreria</h1>
+        <p class="subtitulo">Gestion digital de inventario, ventas y caja para pequenas librerias y papelerias</p>
+        <span class="badge">&#9679; Aplicacion en ejecucion &mdash; DDD + Spring MVC + JPA/Hibernate</span>
+
+        <div class="modulos">
+            <div class="modulo">
+                <h3>&#128230; Inventario</h3>
+                <p>Productos, categorias, movimientos y alertas de stock bajo.</p>
+                <code>GET /api/productos</code>
+            </div>
+            <div class="modulo">
+                <h3>&#128722; Ventas (POS)</h3>
+                <p>Registro de ventas con calculo de IGV y emision de comprobantes.</p>
+                <code>GET /api/ventas</code>
+            </div>
+            <div class="modulo">
+                <h3>&#128101; Usuarios</h3>
+                <p>Roles: administrador, cajero y contador. Login por credenciales.</p>
+                <code>POST /api/usuarios/login</code>
+            </div>
+            <div class="modulo">
+                <h3>&#128200; Finanzas</h3>
+                <p>Cierre de caja diario automatico y consolidado de ingresos.</p>
+                <code>GET /api/cierres</code>
+            </div>
+        </div>
+
+        <footer>
+            Equipo: Fernando Gama &middot; Elyud Chay&ntilde;a &middot; Anderson Carpio &mdash; Ingenieria de Software &middot; Lab 8
+        </footer>
+    </div>
+</body>
+</html>
