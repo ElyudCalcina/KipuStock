@@ -205,6 +205,199 @@ curl -X POST http://localhost:8080/api/ventas \
   -d '{"cajeroId": 2, "metodoPago": "EFECTIVO", "items": [{"productoId": 1, "cantidad": 2}, {"productoId": 3, "cantidad": 1}]}'
 ```
 
-## 7. Tablero de proyecto
+# 8. Laboratorio N.° 09 – Convenciones de Codificación
 
-Kanban/Scrum en Trello: *(pegar URL del tablero del equipo)*
+En este laboratorio se aplicaron las convenciones de codificación de Java y se utilizó **SonarQube for IDE (SonarLint)** para realizar el análisis estático del código del proyecto.
+
+## Instalación de SonarLint
+
+Se instaló la extensión **SonarQube for IDE (SonarLint)** en Visual Studio Code para detectar errores de calidad, seguridad y mantenibilidad durante el desarrollo.
+
+## Análisis inicial
+
+En el primer análisis SonarLint detectó tres problemas:
+
+* **css:S7924:** contraste insuficiente entre el texto y el fondo en `index.html`.
+* **java:S8688:** uso de `LocalDate.now()` sin especificar la zona horaria.
+* **secrets:S6703:** contraseña de la base de datos escrita directamente en `application.properties`.
+
+## Correcciones realizadas
+
+### Contraste de texto
+
+Se cambió el color del texto principal a blanco y el color oscuro pasó a la tarjeta interna para cumplir con los requisitos de accesibilidad.
+
+### Zona horaria explícita
+
+Se reemplazó:
+
+```java
+LocalDate.now()
+```
+
+por:
+
+```java
+LocalDate.now(ZoneId.of("America/Lima"))
+```
+
+garantizando que la fecha corresponda a la zona horaria del Perú.
+
+### Protección de credenciales
+
+La contraseña de la base de datos dejó de almacenarse en el código fuente y pasó a obtenerse mediante una variable de entorno.
+
+Antes:
+
+```properties
+spring.datasource.password=tu_password
+```
+
+Después:
+
+```properties
+spring.datasource.password=${DB_PASSWORD}
+```
+
+## Convenciones de codificación aplicadas
+
+Durante el desarrollo se siguieron las convenciones estándar de Java:
+
+* Clases en **PascalCase**.
+* Métodos y atributos en **camelCase**.
+* Constantes en **MAYÚSCULAS**.
+* Interfaces sin el prefijo **I**.
+* Imports explícitos.
+* Documentación mediante **Javadoc**.
+
+## Resultado
+
+Después de aplicar las correcciones, SonarLint no reportó problemas **Blocker** ni **Critical**, mejorando la calidad y seguridad del proyecto.
+
+---
+
+# 9. Laboratorio N.° 10 – Estilos de Programación
+
+Siguiendo el libro **Exercises in Programming Style** de Crista Lopes, se aplicaron cinco estilos de programación en diferentes módulos del proyecto.
+
+## Things
+
+Las entidades del dominio encapsulan tanto sus datos como su comportamiento.
+
+Por ejemplo, la clase **Producto** controla internamente la actualización del stock y evita que existan cantidades negativas, manteniendo la consistencia del dominio.
+
+## Pipeline
+
+Se utilizaron **Streams de Java** para expresar el procesamiento de datos como una cadena de transformaciones.
+
+Este estilo se aplicó al reporte de **productos más vendidos**, donde primero se filtran las ventas confirmadas, luego se agrupan los productos vendidos, se ordenan por cantidad y finalmente se muestran los más vendidos.
+
+## Persistent Tables
+
+La persistencia se implementó mediante **Spring Data JPA** y **Hibernate**.
+
+El dominio únicamente conoce las interfaces de repositorio, mientras que las implementaciones concretas se encuentran en la capa de infraestructura.
+
+## Error / Exception Handling
+
+Las reglas de negocio generan excepciones cuando ocurre un error y un **@RestControllerAdvice** centraliza la conversión de dichas excepciones en respuestas HTTP, evitando duplicación de código.
+
+## RESTful
+
+Los controladores siguen la arquitectura REST utilizando correctamente los verbos HTTP:
+
+* **POST** para crear.
+* **GET** para consultar.
+* **PATCH** para actualizar parcialmente.
+* **DELETE** para eliminar.
+
+## Resultado
+
+La aplicación de estos estilos permitió obtener un código más organizado, legible y alineado con buenas prácticas de diseño.
+
+---
+
+# 10. Laboratorio N.° 11 – Clean Code
+
+En este laboratorio se aplicaron las prácticas propuestas por **Robert C. Martin** para mejorar la legibilidad y mantenibilidad del código.
+
+## Funciones con una sola responsabilidad
+
+El método `registrarVenta()` fue refactorizado dividiendo sus responsabilidades en métodos más pequeños como:
+
+* validarItemsNoVacios()
+* obtenerProductoDisponible()
+* descontarStock()
+* agregarItemAVenta()
+
+Con ello el método principal quedó más corto y fácil de comprender.
+
+## Nombres descriptivos
+
+Se reemplazaron nombres genéricos por nombres que describen claramente la intención del método, reduciendo la necesidad de comentarios.
+
+## Eliminación de comentarios innecesarios
+
+Los comentarios explicativos fueron sustituidos por métodos con nombres expresivos, haciendo que el propio código sea autoexplicativo.
+
+## Uso de constantes
+
+Los valores literales repetidos fueron reemplazados por constantes, evitando duplicación y facilitando futuros cambios.
+
+## Encapsulación
+
+Las operaciones relacionadas con el manejo del stock fueron encapsuladas en métodos privados, ocultando detalles internos de implementación.
+
+## Manejo de errores
+
+Las operaciones lanzan excepciones descriptivas en lugar de devolver valores nulos, facilitando la identificación de problemas.
+
+## Corrección mediante SonarLint
+
+SonarLint detectó la repetición del texto **"Venta no encontrada"**, el cual fue reemplazado por una constante para eliminar duplicación.
+
+## Resultado
+
+Después de la refactorización el código resultó más legible, cohesionado, reutilizable y libre de hallazgos críticos.
+
+---
+
+# 11. Laboratorio N.° 12 – Principios SOLID
+
+En este laboratorio se aplicaron cuatro principios SOLID sobre la arquitectura del proyecto.
+
+## Single Responsibility Principle (SRP)
+
+Cada clase posee una única responsabilidad.
+
+Los controladores únicamente reciben las peticiones HTTP, los servicios implementan la lógica del negocio y los repositorios gestionan la persistencia.
+
+## Open/Closed Principle (OCP)
+
+Inicialmente la serie del comprobante se obtenía mediante un `switch`.
+
+Posteriormente cada valor del enum **TipoComprobante** pasó a almacenar su propia serie, permitiendo agregar nuevos tipos de comprobante sin modificar el servicio.
+
+## Dependency Inversion Principle (DIP)
+
+Los servicios dependen de las interfaces de repositorio definidas en el dominio y no de implementaciones concretas.
+
+Gracias a ello la lógica del negocio permanece desacoplada de JPA y Hibernate.
+
+## Interface Segregation Principle (ISP)
+
+Cada módulo define interfaces pequeñas y específicas, como:
+
+* ProductoRepositorio
+* VentaRepositorio
+* UsuarioRepositorio
+* CierreCajaRepositorio
+
+De esta forma cada servicio depende únicamente de los métodos que realmente necesita.
+
+## Resultado
+
+La aplicación de los principios SOLID permitió obtener una arquitectura más flexible, desacoplada y preparada para futuras ampliaciones sin afectar el código existente.
+
+Todos los cambios fueron verificados nuevamente mediante SonarLint y posteriormente integrados al repositorio utilizando GitHub mediante Pull Requests.
+
