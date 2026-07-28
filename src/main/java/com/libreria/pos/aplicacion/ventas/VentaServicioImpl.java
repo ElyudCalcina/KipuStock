@@ -18,9 +18,6 @@ import java.util.List;
 @Transactional
 public class VentaServicioImpl implements VentaServicio {
 
-    private static final String SERIE_BOLETA = "B001";
-    private static final String SERIE_FACTURA = "F001";
-    private static final String SERIE_TICKET = "T001";
     private static final String VENTA_NO_ENCONTRADA = "Venta no encontrada: ";
 
     private final VentaRepositorio ventaRepositorio;
@@ -112,7 +109,7 @@ public class VentaServicioImpl implements VentaServicio {
         Venta venta = ventaRepositorio.buscarPorId(ventaId)
                 .orElseThrow(() -> new IllegalArgumentException(VENTA_NO_ENCONTRADA + ventaId));
         validarVentaConfirmada(venta);
-        String serie = obtenerSerie(tipo);
+        String serie = tipo.getSerie();
         long numero = comprobanteRepositorio.contar() + 1;
         return comprobanteRepositorio.guardar(
                 new Comprobante(ventaId, tipo, serie, numero, rucCliente));
@@ -124,11 +121,4 @@ public class VentaServicioImpl implements VentaServicio {
         }
     }
 
-    private String obtenerSerie(TipoComprobante tipo) {
-        return switch (tipo) {
-            case BOLETA -> SERIE_BOLETA;
-            case FACTURA -> SERIE_FACTURA;
-            default -> SERIE_TICKET;
-        };
-    }
 }
