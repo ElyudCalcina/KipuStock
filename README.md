@@ -1,304 +1,210 @@
-\documentclass[12pt,a4paper]{article}
+# 📚 Sistema POS e Inventario para Librerías — `pos-libreria`
 
-% Paquetes esenciales
-\usepackage[utf8]{inputenc}
-\usepackage[spanish]{babel}
-\usepackage{geometry}
-\geometry{a4paper, margin=2.5cm}
-\usepackage{hyperref}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{xcolor}
-\usepackage{titlesec}
-\usepackage{enumitem}
-\usepackage{tabularx}
-\usepackage{float}
-\usepackage{listings}
+> Práctica 8 — Implementación de DDD con MVC y ORM
+> **Equipo:** Elyud Chayña Calcina 
 
-% Configuración de colores para el código
-\definecolor{codegreen}{rgb}{0,0.6,0}
-\definecolor{codegray}{rgb}{0.5,0.5,0.5}
-\definecolor{codepurple}{rgb}{0.58,0,0.82}
-\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+## 1. Propósito
 
-% Configuración del paquete listings para Java y propiedades
-\lstdefinestyle{mystyle}{
-    backgroundcolor=\color{backcolour},   
-    commentstyle=\color{codegreen},
-    keywordstyle=\color{magenta},
-    numberstyle=\tiny\color{codegray},
-    stringstyle=\color{codepurple},
-    basicstyle=\ttfamily\footnotesize,
-    breakatwhitespace=false,         
-    breaklines=true,                 
-    captionpos=b,                    
-    keepspaces=true,                 
-    numbers=left,                    
-    numbersep=5pt,                  
-    showspaces=false,                
-    showstringspaces=false,
-    showtabs=false,                  
-    tabsize=2
-}
-\lstset{style=mystyle}
+Mejorar el control del inventario y la organización administrativa de una pequeña librería que actualmente maneja sus ventas, stock y cuentas de forma manual, mediante una aplicación web que permite registrar productos, ventas, stock disponible y movimientos financieros de forma digital. El sistema ayuda al **dueño**, la **cajera** y el **contador** a reducir errores operativos, optimizar el tiempo de trabajo y tomar decisiones basadas en información confiable.
 
-% Configuración de hipervínculos
-\hypersetup{
-    colorlinks=true,
-    linkcolor=blue,
-    filecolor=magenta,      
-    urlcolor=blue,
-    pdftitle={KipuStock - Informe Técnico de Software},
-}
+## 2. Funcionalidades
 
-\begin{document}
+### Funcionalidades de alto nivel (casos de uso)
 
-% ================= PORTADA =================
-\begin{titlepage}
-    \centering
-    \vspace*{1cm}
-    
-    {\scshape\Large Universidad Nacional de San Agustín \par}
-    \vspace{0.5cm}
-    {\scshape\large Escuela Profesional de Ciencia de la Computación\par}
-    \vspace{2cm}
-    
-    {\huge\bfseries Proyecto: KipuStock\par}
-    \vspace{0.5cm}
-    {\Large\itshape Sistema POS e Inventario para Librerías\par}
-    \vspace{2cm}
-    
-    {\Large \textbf{Informe Técnico de Arquitectura y Calidad de Código}\par}
-    \vspace{0.5cm}
-    {\large Integración de los Laboratorios 09 al 12\par}
-    \vspace{2cm}
-    
-    \begin{flushleft} \large
-        \emph{Asignatura:}\\
-        Ingeniería de Software\\[0.5cm]
-        \emph{Alumno:}\\
-        Elyud Edgar Chayña Calcina
-    \end{flushleft}
-    
-    \vfill
-    
-    {\large Repositorio GitHub:\par}
-    \url{https://github.com/ElyudCalcina/KipuStock}\par
-    
-    \vspace{1cm}
-    {\large \today \par}
-\end{titlepage}
+```mermaid
+flowchart LR
+    Dueno([Dueño / Administrador])
+    Cajera([Cajera])
+    Contador([Contador])
 
-\tableofcontents
-\newpage
+    subgraph Sistema POS Librería
+        UC1(Registrar producto)
+        UC2(Actualizar stock)
+        UC3(Consultar alertas de stock bajo)
+        UC4(Registrar venta con IGV)
+        UC5(Emitir comprobante)
+        UC6(Anular venta)
+        UC7(Generar cierre de caja diario)
+        UC8(Iniciar sesión según rol)
+        UC9(Registrar usuarios)
+    end
 
-% ================= SECCIÓN 1 =================
-\section{Introducción y Propósito del Sistema}
-El proyecto \textbf{KipuStock} es una aplicación web diseñada para mejorar el control del inventario y la organización administrativa de una pequeña librería que, en su estado inicial, manejaba sus ventas, stock y cuentas de forma manual. 
+    Dueno --> UC1 & UC2 & UC3 & UC9
+    Cajera --> UC4 & UC5 & UC6
+    Contador --> UC7
+    Dueno & Cajera & Contador --> UC8
+```
 
-El sistema digitaliza estos procesos y está orientado a tres actores principales:
-\begin{itemize}
-    \item \textbf{Dueño / Administrador:} Encargado de registrar productos, actualizar stock, consultar alertas de stock bajo y registrar usuarios.
-    \item \textbf{Cajera:} Encargada del flujo operativo, registrando ventas (calculando IGV), emitiendo comprobantes y anulando ventas si es necesario.
-    \item \textbf{Contador:} Encargado de generar el cierre de caja diario.
-\end{itemize}
+### Historias de usuario implementadas (API REST)
 
-% ================= SECCIÓN 2 =================
-\section{Funcionalidades y Especificación de la API}
-El sistema interactúa mediante una API REST que expone los casos de uso (Historias de Usuario) del sistema.
+| Historia | Endpoint | Método |
+|---|---|---|
+| HF.6.1 Iniciar sesión según rol | `/api/usuarios/login` | POST |
+| HF.6.2 Registrar cajeros y personal | `/api/usuarios` | POST |
+| HF.2.1 Registrar producto | `/api/productos` | POST |
+| HF.1.2 Buscar producto por código | `/api/productos/codigo/{codigo}` | GET |
+| HF.2.2 Actualizar stock | `/api/productos/{id}/stock` | PATCH |
+| HF.2.3.1 Alertas de stock bajo | `/api/productos/stock-bajo` | GET |
+| HF.1.1 Registrar venta (descuenta stock, calcula IGV 18%) | `/api/ventas` | POST |
+| HF.1.4 Anular venta (repone stock) | `/api/ventas/{id}/anular` | POST |
+| HF.3.1 Emitir comprobante (ticket/boleta/factura) | `/api/ventas/{id}/comprobante` | POST |
+| HF.4.1 Cierre de caja diario automático | `/api/cierres` | POST |
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{
-\begin{tabular}{lllc}
-\toprule
-\textbf{Historia} & \textbf{Descripción} & \textbf{Endpoint (REST)} & \textbf{Método} \\
-\midrule
-HF.6.1 & Iniciar sesión según rol & \texttt{/api/usuarios/login} & POST \\
-HF.6.2 & Registrar cajeros y personal & \texttt{/api/usuarios} & POST \\
-HF.2.1 & Registrar producto & \texttt{/api/productos} & POST \\
-HF.1.2 & Buscar producto por código & \texttt{/api/productos/codigo/\{codigo\}} & GET \\
-HF.2.2 & Actualizar stock & \texttt{/api/productos/\{id\}/stock} & PATCH \\
-HF.2.3.1 & Alertas de stock bajo & \texttt{/api/productos/stock-bajo} & GET \\
-HF.1.1 & Registrar venta (descuenta stock, IGV 18\%) & \texttt{/api/ventas} & POST \\
-HF.1.4 & Anular venta (repone stock) & \texttt{/api/ventas/\{id\}/anular} & POST \\
-HF.3.1 & Emitir comprobante (ticket/boleta/factura) & \texttt{/api/ventas/\{id\}/comprobante} & POST \\
-HF.4.1 & Cierre de caja diario automático & \texttt{/api/cierres} & POST \\
-\bottomrule
-\end{tabular}
-}
-\caption{Endpoints implementados en KipuStock}
-\end{table}
+**Página de bienvenida:** `http://localhost:8080/` (versión inicial).
 
-% ================= SECCIÓN 3 =================
-\section{Arquitectura y Modelo de Dominio}
-La arquitectura del sistema sigue los principios de \textbf{Domain-Driven Design (DDD)} y está dividida en cuatro \textit{Bounded Contexts}: Inventario, Ventas, Usuarios y Finanzas.
+## 3. Modelo de Dominio
 
-\subsection{Estructura de Capas}
-Se implementó una arquitectura limpia con las siguientes capas:
-\begin{itemize}
-    \item \textbf{Presentación (\texttt{com.libreria.pos.presentacion}):} Controladores REST de Spring MVC.
-    \item \textbf{Aplicación (\texttt{com.libreria.pos.aplicacion}):} Servicios de aplicación que implementan los casos de uso.
-    \item \textbf{Dominio (\texttt{com.libreria.pos.dominio}):} Entidades puras y contratos de repositorios, independientes de frameworks.
-    \item \textbf{Infraestructura (\texttt{com.libreria.pos.infraestructura}):} Implementaciones de los contratos mediante Spring Data JPA e Hibernate, además de los scripts de inicialización.
-\end{itemize}
+Organizado en 4 módulos (bounded contexts):
 
-% ================= SECCIÓN 4 =================
-\section{Laboratorio 09: Convenciones de Codificación}
-Se instaló la extensión SonarQube for IDE (SonarLint) en Visual Studio Code para realizar el análisis estático. Tras el análisis inicial, se corrigieron tres hallazgos críticos.
+```mermaid
+classDiagram
+    direction LR
 
-\subsection{Correcciones Guiadas por SonarLint}
+    class Producto {
+        -Long id
+        -String nombre
+        -String codigo
+        -BigDecimal precio
+        -int stockActual
+        -int stockMinimo
+        +actualizarStock(cantidad)
+        +verificarDisponibilidad(cantidad)
+        +estaEnStockBajo()
+    }
+    class Categoria { -String nombre }
+    class MovimientoStock { -TipoMovimiento tipo -int cantidad -LocalDateTime fecha }
 
-\textbf{1. Contraste de texto (css:S7924):}
-El texto principal carecía del contraste mínimo requerido.
-\begin{lstlisting}[language=html, caption=Corrección CSS]
-/* Antes */
-body { color: #2c3e50; }
+    class Venta {
+        -LocalDateTime fecha
+        -EstadoVenta estado
+        -BigDecimal subtotal
+        -BigDecimal igv
+        -BigDecimal total
+        -Long cajeroId
+        +agregarItem(...)
+        +calcularTotales()
+        +confirmar()
+        +anular()
+    }
+    class ItemVenta { -Long productoId -int cantidad -BigDecimal precioUnitario -BigDecimal subtotal }
+    class Comprobante { -TipoComprobante tipo -String serie -Long numero -String rucCliente }
 
-/* Despues */
-body { color: #ffffff; } 
-.card { color: #2c3e50; }
-\end{lstlisting}
+    class Usuario {
+        -String nombre
+        -String username
+        -Rol rol
+        +verificarCredenciales(pw)
+    }
 
-\textbf{2. Zona horaria explícita (java:S8688):}
-Se corrigió el uso de \texttt{LocalDate.now()} para evitar problemas de fechas en diferentes regiones de despliegue.
-\begin{lstlisting}[language=Java, caption=Corrección de zona horaria]
-// Antes
-LocalDate fecha = LocalDate.now();
+    class CierreCaja {
+        -LocalDate fecha
+        -int totalVentas
+        -BigDecimal montoTotal
+        -BigDecimal montoIgv
+        +cerrar()
+    }
 
-// Despues
-LocalDate fecha = LocalDate.now(ZoneId.of("America/Lima"));
-\end{lstlisting}
+    Producto --> Categoria
+    MovimientoStock --> Producto
+    Venta "1" *-- "1..*" ItemVenta
+    Comprobante ..> Venta : ventaId
+    Venta ..> Usuario : cajeroId
+    CierreCaja ..> Venta : consolida
+```
 
-\textbf{3. Credenciales en código (secrets:S6703):}
-Se extrajo la contraseña de la base de datos a variables de entorno.
-\begin{lstlisting}[language=bash, caption=Corrección de secretos]
-# Antes
-spring.datasource.password=tu_password
+## 4. Vista General de Arquitectura
 
-# Despues
-spring.datasource.password=${DB_PASSWORD}
-\end{lstlisting}
+Arquitectura en capas siguiendo **DDD**, con **Spring MVC** (presentación) y **JPA/Hibernate** (ORM en infraestructura):
 
-\subsection{Convenciones de Java Aplicadas}
-\begin{itemize}
-    \item \textbf{PascalCase:} Nombres de clases (\texttt{Producto}, \texttt{VentaServicioImpl}).
-    \item \textbf{camelCase:} Métodos y atributos (\texttt{actualizarStock()}, \texttt{stockActual}).
-    \item \textbf{MAYÚSCULAS:} Constantes (\texttt{TASA\_IGV}, \texttt{METODO\_PAGO\_POR\_DEFECTO}).
-    \item \textbf{Sin prefijo "I":} Las interfaces del dominio no usan la letra "I" (\texttt{ProductoRepositorio}).
-    \item \textbf{Imports explícitos:} Se evitaron los comodines (\texttt{*}).
-\end{itemize}
+```mermaid
+flowchart TB
+    subgraph presentacion["📦 presentacion (MVC - Controladores REST)"]
+        PC[ProductoController]
+        VC[VentaController]
+        UC[UsuarioController]
+        CC[CierreCajaController]
+    end
+    subgraph aplicacion["📦 aplicacion (Servicios de aplicación / casos de uso)"]
+        PS[ProductoServicio + Impl]
+        VS[VentaServicio + Impl]
+        US[UsuarioServicio + Impl]
+        CS[CierreCajaServicio + Impl]
+    end
+    subgraph dominio["📦 dominio (Entidades + contratos de repositorio)"]
+        DI[inventario: Producto, Categoria, MovimientoStock, ProductoRepositorio]
+        DV[ventas: Venta, ItemVenta, Comprobante, VentaRepositorio]
+        DU[usuarios: Usuario, Rol, UsuarioRepositorio]
+        DF[finanzas: CierreCaja, CierreCajaRepositorio]
+    end
+    subgraph infraestructura["📦 infraestructura (ORM - JPA/Hibernate + MySQL)"]
+        RI[ProductoRepositorioImpl + ProductoJpa]
+        RV[VentaRepositorioImpl + VentaJpa]
+        RU[UsuarioRepositorioImpl + UsuarioJpa]
+        RF[CierreCajaRepositorioImpl + CierreCajaJpa]
+    end
 
-% ================= SECCIÓN 5 =================
-\section{Laboratorio 10: Estilos de Programación}
-Basado en \textit{Exercises in Programming Style} (Lopes, 2020), se aplicaron 5 estilos para favorecer diversas propiedades del sistema.
+    presentacion --> aplicacion --> dominio
+    infraestructura -. implementa contratos .-> dominio
+```
 
-\subsection{Estilo Things (Orientado a Objetos)}
-El estado de la entidad es privado y las validaciones de negocio pertenecen a la propia entidad.
-\begin{lstlisting}[language=Java, caption=Estilo Things en la entidad Producto]
-public void actualizarStock(int cantidad) { 
-    int nuevoStock = this.stockActual + cantidad; 
-    if (nuevoStock < 0) { 
-        throw new IllegalArgumentException(
-            "Stock insuficiente para el producto: " + nombre); 
-    } 
-    this.stockActual = nuevoStock; 
-} 
+### Estructura de paquetes
 
-public boolean estaEnStockBajo() { 
-    return this.stockActual <= this.stockMinimo; 
-}
-\end{lstlisting}
+```
+src/main/java/com/libreria/pos/
+├── PosLibreriaApplication.java
+├── presentacion/            # Controladores (Spring MVC / REST)
+│   ├── inventario/  ├── ventas/  ├── usuarios/  └── finanzas/
+├── aplicacion/              # Servicios de aplicación (interfaces + impl)
+│   ├── inventario/  ├── ventas/  ├── usuarios/  └── finanzas/
+├── dominio/                 # Entidades JPA + contratos de repositorio
+│   ├── inventario/  ├── ventas/  ├── usuarios/  └── finanzas/
+└── infraestructura/
+    ├── persistencia/        # Repositorios concretos (Spring Data JPA)
+    └── DatosIniciales.java  # Datos demo
+```
 
-\subsection{Estilo Pipeline}
-El cómputo se expresa como transformaciones encadenadas usando Streams.
-\begin{lstlisting}[language=Java, caption=Estilo Pipeline para reportes]
-public List<ProductoVendido> productosMasVendidos(int limite) { 
-    return ventaRepositorio.listar().stream() 
-        .filter(venta -> venta.getEstado() == EstadoVenta.CONFIRMADA) 
-        .flatMap(venta -> venta.getItems().stream()) 
-        .collect(Collectors.groupingBy( 
-            ItemVenta::getNombreProducto, 
-            Collectors.summingInt(ItemVenta::getCantidad))) 
-        .entrySet().stream() 
-        .map(e -> new ProductoVendido(e.getKey(), e.getValue())) 
-        .sorted(Comparator.comparingInt(ProductoVendido::unidades).reversed()) 
-        .limit(limite) 
-        .toList(); 
-}
-\end{lstlisting}
+## 5. Tecnologías
 
-\subsection{Estilos Persistent Tables, RESTful y Manejo de Errores}
-\begin{itemize}
-    \item \textbf{Persistent Tables:} Uso de JPA Repositories con consultas HQL declarativas.
-    \item \textbf{Error/Exception Handling:} Uso de \texttt{@RestControllerAdvice} para interceptar excepciones (\texttt{IllegalArgumentException}) y retornar respuestas estructuradas HTTP 400 (Bad Request).
-    \item \textbf{RESTful:} Uso de \texttt{@PostMapping}, \texttt{@GetMapping}, \texttt{@PatchMapping} sobre la colección \texttt{/api/productos}.
-\end{itemize}
+| Capa | Tecnología |
+|---|---|
+| Lenguaje | Java 17 |
+| Framework MVC | Spring Boot 3.3 (Spring Web MVC) |
+| Framework ORM | Spring Data JPA / Hibernate |
+| Base de datos | MySQL 8 (desarrollo: H2 en memoria) |
+| Build | Maven |
 
-% ================= SECCIÓN 6 =================
-\section{Laboratorio 11: Clean Code}
-Se aplicaron las prácticas propuestas por Robert C. Martin (2009) refactorizando principalmente el módulo de ventas (\texttt{VentaServicioImpl}).
+## 6. Cómo ejecutar
 
-\subsection{Funciones Cortas de Una Sola Responsabilidad}
-El método original mezclaba validación, búsqueda, control de stock y persistencia. Se refactorizó extrayendo la lógica a submétodos privados descriptivos.
+```bash
+# Clonar el repositorio (rama desarrollo)
+git clone -b desarrollo https://github.com/<equipo>/pos-libreria.git
+cd pos-libreria
 
-\begin{lstlisting}[language=Java, caption=Método registrarVenta refactorizado (Después)]
-public Venta registrarVenta(Long cajeroId, List<ItemVentaRequest> items, String metodoPago) { 
-    validarItemsNoVacios(items); 
-    Venta venta = new Venta(cajeroId, metodoPago); 
-    items.forEach(item -> agregarItemAVenta(venta, item)); 
-    venta.confirmar(); 
-    return ventaRepositorio.guardar(venta); 
-}
-\end{lstlisting}
-
-\subsection{Reemplazo de Comentarios por Código Expresivo y Encapsulación}
-En lugar de comentar un descuento matemático, se creó el método \texttt{descontarStock(producto, cantidad)}, encapsulando la invocación a la entidad y al repositorio, respetando el ocultamiento de información.
-
-Adicionalmente, se corrigió la regla \texttt{java:S1192} de SonarLint centralizando las cadenas mágicas duplicadas, como el mensaje \texttt{"Venta no encontrada: "}.
-
-% ================= SECCIÓN 7 =================
-\section{Laboratorio 12: Principios SOLID}
-Se aplicaron los principios SOLID, los cuales complementan la arquitectura DDD previamente definida.
-
-\subsection{O - Open/Closed Principle}
-El cálculo de la serie del comprobante utilizaba una condicional rígida (\texttt{switch}). Se delegó esta responsabilidad al propio \texttt{enum}, dejando el sistema abierto a extensión (nuevos comprobantes) pero cerrado a la modificación de los servicios.
-
-\begin{lstlisting}[language=Java, caption=Refactorización OCP usando Enums]
-// En la definicion del Enum
-public enum TipoComprobante { 
-    TICKET("T001"), BOLETA("B001"), FACTURA("F001"); 
-    
-    private final String serie; 
-    TipoComprobante(String serie) { this.serie = serie; } 
-    public String getSerie() { return serie; } 
-}
-
-// En el servicio de aplicacion (no cambia nunca mas)
-String serie = tipo.getSerie();
-\end{lstlisting}
-
-\subsection{D - Dependency Inversion y I - Interface Segregation}
-\begin{itemize}
-    \item \textbf{DIP:} El servicio de aplicación inyecta \texttt{ProductoRepositorio} (abstracción pura del dominio), mientras que \texttt{ProductoRepositorioImpl} es quien interactúa con la infraestructura de JPA.
-    \item \textbf{ISP:} Los contratos de repositorios están altamente segregados. Un caso de uso de finanzas solo consume \texttt{CierreCajaRepositorio} sin acoplarse a los métodos de ventas o inventario.
-\end{itemize}
-
-% ================= SECCIÓN 8 =================
-\section{Tecnologías y Despliegue}
-El sistema está construido sobre el ecosistema Java 17 y Spring Boot 3.3. 
-
-Para su despliegue local (rama \textit{desarrollo}), el aplicativo se configura con una base de datos en memoria H2 (\texttt{jdbc:h2:mem:posdb}), permitiendo ejecución sin configuraciones externas mediante:
-\begin{lstlisting}[language=bash]
+# Ejecutar (usa H2 en memoria por defecto, no requiere MySQL)
 ./mvnw spring-boot:run
-\end{lstlisting}
+```
 
-\vspace{0.5cm}
-\textbf{Usuarios de prueba configurados:}
-\begin{itemize}
-    \item Administrador: \texttt{carlos} / \texttt{admin123}
-    \item Cajero: \texttt{ana} / \texttt{caja123}
-    \item Contador: \texttt{luis} / \texttt{conta123}
-\end{itemize}
+Abrir `http://localhost:8080/` — página de bienvenida.
+Consola H2: `http://localhost:8080/h2` (JDBC URL: `jdbc:h2:mem:posdb`).
 
-\end{document}
+**Para usar MySQL:** editar `src/main/resources/application.properties`, comentar el bloque H2 y descomentar el bloque MySQL con tus credenciales.
+
+### Usuarios de prueba (datos demo)
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| carlos | admin123 | ADMINISTRADOR |
+| ana | caja123 | CAJERO |
+| luis | conta123 | CONTADOR |
+
+### Ejemplo: registrar una venta
+
+```bash
+curl -X POST http://localhost:8080/api/ventas \
+  -H "Content-Type: application/json" \
+  -d '{"cajeroId": 2, "metodoPago": "EFECTIVO", "items": [{"productoId": 1, "cantidad": 2}, {"productoId": 3, "cantidad": 1}]}'
+```
+
+## 7. Tablero de proyecto
+
+Kanban/Scrum en Trello: *(pegar URL del tablero del equipo)*
