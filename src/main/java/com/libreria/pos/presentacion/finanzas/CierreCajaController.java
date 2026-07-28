@@ -2,7 +2,6 @@ package com.libreria.pos.presentacion.finanzas;
 
 import com.libreria.pos.aplicacion.finanzas.CierreCajaServicio;
 import com.libreria.pos.aplicacion.finanzas.CierreRequest;
-import com.libreria.pos.aplicacion.finanzas.ReporteVentasServicio;
 import com.libreria.pos.dominio.finanzas.CierreCaja;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
