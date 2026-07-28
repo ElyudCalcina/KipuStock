@@ -1,8 +1,7 @@
 # 📚 Sistema POS e Inventario para Librerías — `pos-libreria`
 
 > Práctica 8 — Implementación de DDD con MVC y ORM
-> **Equipo:** Fernando Gama Llicahua · Elyud Chayña Calcina · Anderson Carpio Chura
-
+> **Equipo:**  · Elyud Chayña Calcina ·
 ## 1. Propósito
 
 Mejorar el control del inventario y la organización administrativa de una pequeña librería que actualmente maneja sus ventas, stock y cuentas de forma manual, mediante una aplicación web que permite registrar productos, ventas, stock disponible y movimientos financieros de forma digital. El sistema ayuda al **dueño**, la **cajera** y el **contador** a reducir errores operativos, optimizar el tiempo de trabajo y tomar decisiones basadas en información confiable.
